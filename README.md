@@ -1,9 +1,9 @@
 # lolz-team · Портфолио
 
-Для lolz-team я собрал здесь свои настольные инструменты. В TgMailing основная задача — проследить судьбу конкретного сообщения. В ProxyMonitor — выяснить, какие прокси действительно пропускают HTTPS и какой адрес видит внешний сервис.
+
 
 | Проект | Что можно посмотреть | Стек |
 | --- | --- | --- |
 | [TgMailing](tgmailing/) | Выбор получателей, очередь отправки и отчёт по каждому сообщению | Python · PyQt6 · Telethon · SQLite |
 | [ProxyMonitor](proxy-monitor/) | Проверка соединений, сравнение геоданных и экспорт результатов | Python · Tkinter · curl · Docker |
-| [claude-reg-ru](claude-reg-ru/) | Обзор русского интерфейса для регистрации в Claude, журнала событий и просмотра результатов | Python · Tkinter |
+| [claude-reg-ru](claude-reg-ru/) | Авторегер Claude на временные почты | Python · Tkinter · selenium |
