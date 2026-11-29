@@ -1,0 +1,40 @@
+{
+  "crowmail": {
+    "base_url": "https://api.crowmail.sbs",
+    "domain": "crowmail.sbs",
+    "api_key": "",
+    "ttl": 86400,
+    "poll_timeout": 180,
+    "poll_interval": 4,
+    "local_part_length": 12
+  },
+  "browser": {
+    "headless": false,
+    "block_assets": true,
+    "channel": "auto",
+    "engine": "auto",
+    "stealth": true,
+    "persistent_profile": false,
+    "window_x": 40,
+    "window_y": 40
+  },
+  "captcha": {
+    "mode": "manual",
+    "api_key": "",
+    "base_url": "https://api.rucaptcha.com",
+    "timeout": 150,
+    "manual_timeout": 300
+  },
+  "telegram": {
+    "token": "",
+    "allowed_users": []
+  },
+  "proxy": {
+    "max_uses": 3,
+    "list": []
+  },
+  "register": {
+    "count": 1,
+    "interval": 60
+  }
+}
