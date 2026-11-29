@@ -1,0 +1,11 @@
+**
+!Dockerfile
+!app.py
+!monitor.py
+!settings.py
+!.env.example
+!README.md
+!packaging/
+!packaging/debian/
+!packaging/debian/control
+!packaging/debian/proxymonitor

@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+export PROXYMON_CONFIG_DIR="${PROXYMON_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/proxymonitor}"
+exec python3 /usr/lib/proxymonitor/app.py "$@"

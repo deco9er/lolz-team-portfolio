@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.ruff_cache/
+*.py[cod]
+.env
+*.session*
+*.sqlite3*
+*.log
+data/
+build/
+dist/
+*.exe
+*.spec

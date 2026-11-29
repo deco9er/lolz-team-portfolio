@@ -1,0 +1,11 @@
+Package: proxymonitor
+Version: 1.1.0
+Section: utils
+Priority: optional
+Architecture: all
+Maintainer: ProxyMonitor
+Depends: python3 (>= 3.10), curl, ca-certificates
+Recommends: python3-tk
+Description: Public proxy availability and IP reputation monitor
+ Collects public proxy lists, checks HTTPS connectivity through each proxy
+ and compares geolocation and reputation reports for the observed exit IP.
