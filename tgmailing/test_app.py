@@ -5,7 +5,7 @@ import sqlite3
 import tempfile
 import threading
 import unittest
-from contextlib import closing
+from contextlib import asynccontextmanager, closing
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
@@ -14,7 +14,8 @@ sandbox = tempfile.TemporaryDirectory()
 os.environ["LOCALAPPDATA"] = sandbox.name
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
 
-from PyQt6.QtWidgets import QApplication
+from PyQt6.QtCore import QEventLoop, QTimer
+from PyQt6.QtWidgets import QApplication, QPushButton
 from telethon import types
 from telethon.crypto import AuthKey
 from telethon.sessions import SQLiteSession
@@ -139,6 +140,68 @@ class DeliveryTests(unittest.IsolatedAsyncioTestCase):
 
 
 class InterfaceTests(unittest.TestCase):
+    def test_scan_displays_recipients_after_worker_exits(self):
+        app = QApplication.instance() or QApplication([])
+        window = Window()
+        window.choose([Path(sandbox.name, "offline.session")])
+        window.api_id.setText("1")
+        window.api_hash.setText("a" * 32)
+        client = FakeTelegram()
+
+        @asynccontextmanager
+        async def connect(path, settings):
+            yield client, client.people[0]
+
+        with patch("tgmail.discovery.connect", connect):
+            window.show()
+            loop = QEventLoop()
+            timeout = QTimer()
+            timeout.setSingleShot(True)
+            timeout.timeout.connect(loop.quit)
+            window.start_scan(False)
+            window.worker.finished.connect(loop.quit)
+            timeout.start(5000)
+            loop.exec()
+            self.assertTrue(timeout.isActive())
+            timeout.stop()
+            app.processEvents()
+        self.assertIsNone(window.worker)
+        self.assertTrue(window.isVisible())
+        self.assertEqual(window.people.rowCount(), 3)
+        self.assertTrue(window.panel.isEnabled())
+        self.assertEqual(window.tabs.currentIndex(), 0)
+        window.close()
+
+    def test_repeated_scan_from_button(self):
+        app = QApplication.instance() or QApplication([])
+        window = Window()
+        path = Path(sandbox.name, "empty.session")
+        path.touch()
+        window.choose([path])
+        window.api_id.setText("1")
+        window.api_hash.setText("a" * 32)
+        scan_button = next(
+            b for b in window.findChildren(QPushButton) if b.text() == "Сканировать"
+        )
+        window.show()
+        for attempt in range(2):
+            loop = QEventLoop()
+            timeout = QTimer()
+            timeout.setSingleShot(True)
+            timeout.timeout.connect(loop.quit)
+            scan_button.click()
+            window.worker.finished.connect(loop.quit)
+            timeout.start(5000)
+            loop.exec()
+            self.assertTrue(timeout.isActive())
+            timeout.stop()
+            app.processEvents()
+            self.assertIsNone(window.worker)
+            self.assertTrue(window.isVisible())
+            self.assertTrue(scan_button.isEnabled())
+            self.assertIn("Неизвестная схема", window.account_table.item(0, 1).text())
+        window.close()
+
     def test_results_reach_table_and_selection(self):
         app = QApplication.instance() or QApplication([])
         window = Window()

@@ -30,7 +30,7 @@ log = logging.getLogger("tgmail")
 
 
 class Worker(QThread):
-    event = pyqtSignal(str, object)
+    progress = pyqtSignal(str, object)
 
     def __init__(self, operation):
         super().__init__()
@@ -39,10 +39,10 @@ class Worker(QThread):
 
     def run(self):
         try:
-            asyncio.run(self.operation(self.stop, self.event.emit))
+            asyncio.run(self.operation(self.stop, self.progress.emit))
         except Exception as exc:
             log.error("worker.failed %s", type(exc).__name__)
-            self.event.emit("note", explain(exc))
+            self.progress.emit("note", explain(exc))
 
 
 class Window(QMainWindow):
@@ -240,7 +240,7 @@ class Window(QMainWindow):
         self.last_note = ""
         self.job = title
         self.worker = Worker(operation)
-        self.worker.event.connect(self.on_event)
+        self.worker.progress.connect(self.on_event)
         self.worker.finished.connect(self.finished)
         for widget in (self.panel, self.send, self.report.send, self.report.clean):
             widget.setEnabled(False)
